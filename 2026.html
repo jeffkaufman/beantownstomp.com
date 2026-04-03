@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="main.css">
+<link rel="icon" href="favicon.ico">
+<title>Beantown Stomp</title>
+
+<style>
+
+#sidebar {
+  background-color: white;
+  padding: 1em;
+  margin-bottom: 1.5em;
+  border-radius: 0.5em;
+  border: 1px solid rgba(181, 126, 220, 0.3);
+}
+#sidebar ul {
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+#sidebar li {
+  margin: 0.3em 0;
+  list-style-position: inside;
+}
+#sidebar a {
+  display: inline-block;
+  padding: 0.2em 0.5em;
+  margin: -0.2em -0.5em;
+  border-radius: 0.3em;
+  transition: background-color 0.2s ease;
+}
+#sidebar a:hover, #sidebar a:focus {
+  background-color: rgba(181, 126, 220, 0.2);
+  text-decoration: none;
+}
+#banner h1 {
+  text-align: center;
+  margin: 0;
+  padding: 0.5em 0;
+}
+#nav a {
+  text-decoration: none;
+  font-weight: bold;
+}
+#nav a:hover, #nav a:focus {
+  text-decoration: underline;
+  outline: none;
+}
+@media screen and (min-width: 600px) {
+  #sidebar {
+    float: right;
+    width: 200px;
+    background-color: rgba(255, 255, 255, 0.8);
+    padding: 1em;
+    margin-left: 1.5em;
+    margin-bottom: 1em;
+    border-left: 1px solid black;
+    border-bottom: 1px solid black;
+    border-radius: 0 0 0 1em;
+  }
+  #sidebar h2 {
+    margin-top: 0.5em;
+  }
+}
+#date {
+  margin-top: 0.5em;
+}
+#content {
+  line-height: 1.6;
+}
+#content h2 {
+  margin-top: 1.8em;
+  margin-bottom: 0.5em;
+  color: #4a148c;
+  border-bottom: 2px solid rgba(181, 126, 220, 0.4);
+  padding-bottom: 0.3em;
+}
+#content h2:first-of-type {
+  margin-top: 1em;
+}
+#content h3 {
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  color: #6a1b9a;
+}
+#content ul, #content ol {
+  margin: 0.5em 0;
+  padding-left: 2em;
+}
+#content li {
+  margin: 0.3em 0;
+}
+#content p {
+  margin: 0.8em 0;
+}
+#content dl {
+  margin: 1em 0;
+  padding-left: 1em;
+}
+#content dt {
+  font-weight: bold;
+  color: #6a1b9a;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
+}
+#content dt:first-child {
+  margin-top: 0;
+}
+#content dd {
+  margin-left: 1.5em;
+  margin-bottom: 0.5em;
+}
+#content dd p {
+  margin: 0.3em 0;
+}
+.time {
+  text-align: right;
+  white-space: nowrap;
+}
+.leftborder {
+  border-left: 1px solid rgba(181, 126, 220, 0.8);
+}
+tr:nth-child(even) {
+  background-color: rgba(181, 126, 220, 0.05);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+  overflow-x: auto;
+  display: block;
+}
+@media screen and (min-width: 600px) {
+  table {
+    display: table;
+  }
+}
+td, th {
+  padding: 0.5em;
+  vertical-align: top;
+}
+th {
+  text-align: left;
+  background-color: rgba(181, 126, 220, 0.4);
+  font-weight: bold;
+}
+.archived {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin: 0;
+  margin-top: -1em;
+  margin-bottom: 1em;
+  padding: 1.5em;
+  border: 1px solid rgba(181, 126, 220, 0.6);
+  border-top: 0;
+  border-radius: 0 0 1em 1em;
+  background-color: rgb(237, 224, 245);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.archived-content {
+  flex: 1;
+}
+
+.close-button {
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1.2em;
+  padding: 0.2em 0.5em;
+  border-radius: 50%;
+  background-color: rgba(181, 126, 220, 0.4);
+  margin-left: 1em;
+}
+
+.close-button:hover {
+  background-color: rgba(181, 126, 220, 0.6);
+}
+
+.hidden {
+  display: none;
+}
+a {
+  color: #6a1b9a;
+  text-decoration: underline;
+}
+a:hover, a:focus {
+  color: #4a148c;
+  text-decoration: none;
+  outline: 2px solid rgba(181, 126, 220, 0.5);
+  outline-offset: 2px;
+}
+.info-callout {
+  background-color: rgba(181, 126, 220, 0.15);
+  border-left: 4px solid #6a1b9a;
+  padding: 1em 1.5em;
+  margin: 1em 0;
+  border-radius: 0.5em;
+}
+details {
+  margin: 1em 0;
+  padding: 0.5em;
+  border: 1px solid rgba(181, 126, 220, 0.3);
+  border-radius: 0.5em;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0.5em;
+  color: #6a1b9a;
+}
+summary:hover, summary:focus {
+  background-color: rgba(181, 126, 220, 0.1);
+}
+@media screen and (max-width: 599px) {
+  body {
+    padding: 0.5em;
+  }
+  #content {
+    max-width: 100%;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<div id="banner">
+  <div id="logo-wrapper">
+    <h1>Beantown Stomp</h1>
+  </div>
+</div>
+<div id="nav-wrapper">
+  <div id="nav">
+     <a href="https://www.bidadance.org">BIDA</a>
+   </div>
+</div>
+
+<div id="sidebar">
+<h2>Sections</h2>
+<ul>
+<li><a href="#performers">Performers</a></li>
+<li><a href="#venue">Venue</a></li>
+<li><a href="#schedule">Schedule</a></li>
+<li><a href="#pricing">Pricing</a></li>
+<li><a href="#gender">Gender and Roles</a></li>
+<li><a href="#food">Food</a></li>
+<li><a href="#housing">Housing</a></li>
+<li><a href="#transportation">Transportation</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#covid">Covid</a></li>
+<li><a href="#refunds">Refund Policy</a></li>
+<li><a href="#kids">Childcare</a></li>
+<li><a href="#volunteering">Volunteering</a></li>
+<li><a href="#saturday-morning">Saturday Morning</a></li>
+<li><a href="#open-band">Open Band</a></li>
+<li><a href="#sponsors">Sponsors</a></li>
+<li><a href="#questions">Questions</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+<div class="archived" id="archived-banner">
+  <div class="archived-content">
+
+This is an archived page, which we've kept online for historical
+reasons.  To see information on the next Beantown Stomp, visit <a
+href="https://beantownstomp.com">beantownstomp.com</a>.
+  </div>
+  <span class="close-button" id="close-banner">x</span>
+</div>
+
+<script>
+  document.getElementById('close-banner').addEventListener('click', function() {
+    document.getElementById('archived-banner').classList.add('hidden');
+  });
+</script>
+
+<div class="info-callout">
+
+<!--
+Registration is now open!  Register <a href="/register">here</a>.
+-->
+
+<!--
+Beantown Stomp 2026 is full, but we encourage you to <a
+href="/register">join the waitlist</a>.
+-->
+
+Beantown Stomp 2026 is full, and so is the waitlist.  We will be
+emailing folks already on the waitlist if and when spots open up.
+Sign up <a
+href="https://forms.gle/f7n831ho2YV3kskc7">here</a>
+to receive updates about Beantown Stomp 2027!
+
+</div>
+
+<p>
+
+    <h2 id="performers">Performers</h2>
+
+    <h3>Callers</h3>
+
+    <ul>
+      <li>Isaac Banner
+      <li>Mary Wesley
+    </ul>
+
+    <h3>Bands</h3>
+
+    <ul>
+      <li>Root System (Amy Englesberg, Audrey Jaber, and Anna Patton)
+      <li>Faux Paws (Noah VanNorstrand, Chris Miller, Owen Morrison)
+    </ul>
+
+    <p>
+
+    <h2 id="venue">Venue</h2>
+
+    Cambridge Masonic Hall<br>
+    1950 Mass Ave Cambridge MA (<a href="https://goo.gl/maps/oTYk2jPj1j92">map</a>)
+
+    <h2 id="schedule">Schedule</h2>
+
+Beantown Stomp 2026 runs from the evening of Friday March 13th through
+the afternoon of Sunday March 15th and is followed, in the same hall,
+by BIDA's 3rd Sunday <a href="https://www.bidadance.org/">regular
+evening dance</a> (mask required).
+
+<p>
+
+We have two spaces:
+
+<ul>
+<li>Main Hall: our wonderful ballroom
+
+<li>Upstairs room: chilling and jamming space, unless otherwise noted.
+Puzzles and board games will be available throughout the weekend.
+Childcare will be available during some sessions; please include on
+your registration (or write beantown-stomp@googlegroups.com) if you'd
+like to use it.
+
+</ul>
+
+<p>
+
+<style>
+@media screen and (max-width: 992px) {
+  .desktop-only {
+    display: none;
+  }
+}
+</style>
+
+<table cellpadding=5 cellspacing=0>
+<tr><th><th>Main Hall<th>Upstairs Room
+<tr><th colspan=3>Friday
+<tr><td class=time>6:30pm<td>Hall opens<td>Room opens
+<tr><td class=time>7:00pm<td>Faux Paws with Mary<td rowspan=4 class=leftborder>&#10054;
+<tr><td class=time>8:45pm<td>Break
+<tr><td class=time>9:15pm<td>Root System with Isaac
+<tr><td class=time>11:00pm<td>Dancing ends
+<tr><td class=time>11:30pm<td>Hall closes<td>Room closes
+<tr><th colspan=3>Saturday
+<tr><td class=time>9:00am<td>Hall opens<td>Room opens
+<tr><td class=time>9:15am<td>Family dance, led by Mary
+                         <br>+ Acoustic Open Band led by Molly Tucker
+<tr><td class=time>10:30am<td>Break
+    <td class=leftborder><img alt="childcare available" title="childcare available"
+         src="child-icon.png" srcset="child-icon-2x.png 2x">
+<tr><td class=time>10:45am<td>Root System with Mary     <td class=leftborder><img alt="childcare available" title="childcare available"
+          src="child-icon.png" srcset="child-icon-2x.png 2x">
+<tr><td class=time>12:15pm<td>Lunch Break
+    <td>
+    Song Swap with Maia and Annaleah (12:30-1:30)
+<tr><td class=time>1:30pm<td>Dance Crimes Workshop:<br>Isaac with Faux Paws
+     <td class=leftborder><img alt="childcare available" title="childcare available"
+          src="child-icon.png" srcset="child-icon-2x.png 2x">
+    Singing Workshop:<br>Anna and Amy
+<tr><td class=time>3:00pm<td>Break     <td class=leftborder><img alt="childcare available" title="childcare available"
+          src="child-icon.png" srcset="child-icon-2x.png 2x">
+
+<tr><td class=time>3:30pm<td>Waltz and Couple Dancing:<br>Faux Paws
+    <td class=leftborder><img alt="childcare available" title="childcare available"
+             src="child-icon.png" srcset="child-icon-2x.png 2x"> Workshop: Tunes 'n Stuff with Audrey (3:15-4:30)
+<tr><td class=time>4:30pm<td>Break
+    <td class=leftborder rowspan=1><img alt="childcare available" title="childcare available"
+             src="child-icon.png" srcset="child-icon-2x.png 2x">
+<tr><td class=time>4:45pm<td>Techno Contra:<br>Blue Joy and Isaac
+<td class=leftborder rowspan=1><img alt="childcare available" title="childcare avai\
+lable"
+             src="child-icon.png" srcset="child-icon-2x.png 2x"> Craft: fabric flowers with Jill
+<tr><td class=time>6:00pm<td>Dinner Break
+<tr><td class=time>7:30pm<td>Root System with Mary<td rowspan=3 class=leftborder>&#10054;&#127925;
+<tr><td class=time>9:00pm<td>Break
+<tr><td class=time>9:30pm<td>Faux Paws with Isaac
+<tr><td class=time>11:00pm<td>Dancing ends<td>
+<tr><td class=time>11:30pm<td>Hall closes<td>Room closes
+<tr><th colspan=3>Sunday
+<tr><td class=time>9:30am<td>Hall opens<td>Room opens
+<tr><td class=time>10:00am<td>Open Waltzing with Root System
+    <td rowspan=2 class=leftborder>
+    <img alt="childcare available" title="childcare available" src="child-icon.png"
+         srcset="child-icon-2x.png 2x">
+<tr><td class=time>11:15am<td>Break
+<tr><td class=time>11:30am<td>Max-Flow Min-Walkthrough contras:<br>Faux Paws with Isaac<td class=leftborder><img alt="childcare available" title="childcare available" src="child-icon.png"
+         srcset="child-icon-2x.png 2x">Calling workshop with Mary
+<tr><td class=time>12:45pm<td>Break
+<tr><td class=time>1:15pm<td>Mary, Isaac, and the Megaband
+<tr><td class=time>3:00pm<td>Dancing ends<td>
+<tr><td class=time>4:00pm<td>Hall closes: unless you're staying for cleanup please leave; you can come back at 5pm<td>Room closes and doesn't reopen (take your stuff!)
+<tr><td class=time>5:00pm<td>Hall reopens for jamming and hanging out
+    <td rowspan=3 class=leftborder>Room closed
+<tr><td class=time>7:00pm<td>Beginner lesson for regular evening dance
+<tr><td class=time>7:30pm<td>Regular BIDA dance (separate admission, mask-required)
+</table>
+
+<h2 id="pricing">Pricing</h2>
+
+We want people to be able to come regardless of means, so we're
+offering a sliding scale of $45-$120.
+
+<p>
+
+We're predicting our break-even figure will be about $65/person, and
+the more you're able to contribute the more we're able to pay our
+musicians and let others attend below cost.
+
+<p>
+
+Any money that the weekend makes above breaking even will be split
+between BIDA and our musicians and callers.
+
+<p>
+
+<details>
+<summary>Unfamiliar with sliding scales?</summary>
+
+Money is a social construct, right? But also, its effects are very
+real: we need it to buy food, pay rent, get to dance weekends, pay
+talented musicians for creating magic that brings us together,
+etc. etc. So a sliding scale is a way of accommodating different
+incomes and asking you, the dancers, to take account of what kind of
+financial situation you're experiencing, and pay accordingly. Here are
+some examples:
+
+<ul>
+  <li><p>$65 Break-even point: this is the amount we estimate will cover
+  our costs for performers, venue, sound, food, everything. If
+  everyone paid this, we'd come out ok. But, read on...
+
+  <li><p>$45 Minimum: if you can only afford this much, that's ok! We'd
+  love for you to be able to come and dance. If you can't pay at least
+  $45, we recommend <a href="#volunteering">volunteering</a>.
+
+  <li><p>$80-$100: this is an opportunity to help cover the difference
+  for someone who can't pay a full ticket. Maybe you're in a good job
+  or comfortable situation, or maybe you're wanting to give back
+  directly to your community. It's been a weird, hard couple of years
+  for many. Paying $80 will cover the difference of one person
+  attending at the minimum. Paying $100 will cover two.
+
+  <li><p>Giving even more: Paying $100-$120 will allow us to give extra
+  to our performers and help BIDA continue to run affordable events in
+  the future!
+</details>
+
+<h2 id="gender">Gender and Roles</h2>
+
+All calling will be gender-free, with Larks/Robins terms.  The
+bathrooms will also not be gendered.  This event is not gender or role
+balanced, and anyone is welcome to dance either or both roles.
+
+<h2 id="food">Food</h2>
+<h3>Meals</h3>
+
+You can bring food, buy food at the <a
+href="https://local.starmarket.com/ma/cambridge/49-white-st.html">supermarket
+across the street</a>, or eat at one of the many <a
+href="restaurant-guide">nearby restaurants</a>. There is refrigerator
+and freezer space available at the hall, as well as a microwave. We're
+planning on breaks for lunch and dinner on Saturday.
+
+<h3>Snacks</h3>
+
+There will be plenty of snacks at the hall, with vegetarian, vegan,
+and gluten-free options. There will be light snacks out most of the
+time, and more substantial snacks Sunday around lunchtime.
+
+<h2 id="housing">Housing</h2>
+
+Housing isn't included, but we expect to set something up to try and help
+out-of-town dancers match with local dancers who are willing to host.
+
+<h2 id="transportation">Transportation</h2>
+<h3>Public Transit</h3>
+
+Public transit is a great way to get to and from the hall, which is at
+the Porter Square stop on the Red Line Subway, the Fitchburg Line
+Commuter Rail, and the 77, 83, 87, and 96 buses.  For detailed
+directions and schedules Google Maps works well: <a
+href="https://goo.gl/maps/3usvVVZjUZ22">Cambridge Masonic Hall</a>.
+
+<h3 id="parking">Driving</h3>
+
+<dl>
+<dt>Friday and Saturday:</dt>
+<dd><p>The parking lot at the Kennedy School (<a
+href="https://goo.gl/maps/KtD2bC3oFQ92">map</a>) a short walk away is
+free to use when school is not in session.</dd>
+<dd><p>Parking meters on Mass Ave or at metered municipal lots <a
+href="http://www.parksomerville.com/pdfs/davisparking_map.pdf">in
+Davis Sq</a>.</dd>
+<dt>Sunday:</dt>
+<dd><p>All parking meters and residential spaces are free on
+Sunday.</dd>
+</dl>
+
+<p>
+
+Please don't park in the big shopping center lot across the street from
+the hall, because they tow.
+
+<h2 id="accessibility">Accessibility</h2>
+
+See BIDA's general <a
+href="https://www.bidadance.org/accessibility">accessibility
+information</a>; note that the venue is not wheelchair accessible.
+Unlike BIDA's regular evening dances, this event is low-fragrance.
+
+<h2 id="covid">Covid</h2>
+
+We'll require proof of a negative covid rapid test taken on
+Friday. You'll show your test or a photo of it when you check
+in. Masks will not be required, but are certainly welcome. In line
+with <a href="https://www.bidadance.org/accessibility">BIDA's
+policy</a>, vaccination is also not required. Please don't attend if
+you're at all sick, with anything! We'll fully refund any
+cancellations due to illness. Let's have a healthy dance weekend!
+
+<p>
+
+We'll also be using <a href="https://www.faruvc.org/">far-UVC</a>
+light to clean the air, again following <a
+href="https://www.bidadance.org/accessibility">BIDA's policy</a>.
+
+<h2 id="refunds">Refund Policy</h2>
+
+We'll refund you for any reason, if we can fill your place. Refunds
+will not include Venmo's fee (usually under $2).
+
+<p>
+
+If you become symptomatic (of anything!) or test positive for COVID,
+we will refund you fully&mdash;Don't come if you're sick!
+
+<h2 id="kids">Childcare</h2>
+
+Childcare will be available Saturday daytime after the family dance
+(with the exception of lunch) and all day Sunday.  <!-- On the schedule
+these times are marked with <img alt="childcare available"
+title="childcare available" src="child-icon.png"
+srcset="child-icon-2x.png 2x"> -->
+
+<h2 id="volunteering">Volunteering</h2>
+
+We will have a limited number of SuperVolunteer roles who get free
+admission to the weekend in exchange for a larger time commitment. You
+can sign up for most smaller volunteer roles at check in. More details
+in the registration form.
+
+<h2 id="saturday-morning">Saturday Morning</h2>
+
+We'll start Saturday off with a family dance to an open band.  While
+this is included in a weekend registration it's also open to all: you
+can pay at the door with cash or Venmo ($3 for kids, and $5-$20 for
+everyone else).  As always, the open band is free for musicians,
+though we're happy to take donations!  People attending the family
+dance are also invited to stay until noon to dance the first set of
+contras.
+
+<p>
+<a name="open-band"></a>
+
+If you would like to play in the open band, just bring your
+instrument.  It will be very relaxed - no microphones, no arranging,
+just playing tunes acoustically. <!--  The tune list for this year is:
+
+<ul>
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-LaBastringue-FW---D-reel.jpg">La Bastringue</a> (D)
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-RoadToBoston-FW--D-reel.jpg">Road to Boston</a> (D)
+<li><a href="https://www.jefftk.com/sasha-family-dance-tune.png">Sasha</a> (Dm/D)
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-MariesWedding-FW--G-reel.jpg">Marie's Wedding</a> (G)
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-HundredPipers-SPUDS--A-jig.png">Hundred Pipers</a> (A)
+<li><a href="https://www.jefftk.com/contras/tunes/KeithMurphy-OnTheDanforth-SPUDS--A-reel.png">On the Danforth</a> (A)
+<li><a href="https://www.jefftk.com/contras/tunes/RejeanBruner-MaisonGlace-SPUDS--DBm-jig.png">Maison de Glace</a> (D)
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-ColemansMarch-SPUDS--D-reel.jpg">Coleman's March</a> (D)
+<li><a href="https://www.jefftk.com/contras/tunes/Trad-LizaJane-A-reel.png">Liza Jane</a> (A)
+<li>Waltz: <a href="https://www.jefftk.com/contras/tunes/LukeThomasson-MidnightOnTheWater--D-waltz.png">Midnight on the water</a> (D)
+</ul>
+
+We'll play about seven of these, very likely including at least Sasha
+and La Bastringue. -->
+
+<h2 id="sponsors">Sponsors</h2>
+
+This weekend is a project of <a
+href="https://www.bidadance.org">Boston Intergenerational Dance Advocates</a>.
+
+<h2 id="questions">Questions</h2>
+
+Please write to us at beantown-stomp@googlegroups.com
+
+<h2>Past Stomps</h2>
+
+<ul>
+<li><a href="/2025">2025</a>
+<li><a href="/2024">2024</a>
+<li><a href="/2023">2023</a>
+<li>2022 <i>cancelled</i>
+<li>2021 <i>cancelled</i>
+<li><a href="/2020">2020</a> <i>cancelled</i> (<a href="https://www.jefftk.com/p/beantown-stomp-2020-retrospective">retrospective</a>)
+<li><a href="/2019">2019</a> (<a href="https://www.jefftk.com/p/beantown-stomp-retrospective">retrospective</a>)
+<p>
+
+</div>
+
+</body>
+</html>
